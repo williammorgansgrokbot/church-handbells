@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Handbells" />
+    <meta name="theme-color" content="#0E1A2B" />
+    <meta
+      name="description"
+      content="Practice app for a church kids' handbell choir. One octave, two carols, works offline."
+    />
+    <title>Church Handbells</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="icon" href="./icons/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./css/app.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="top">
+        <div class="brand">
+          <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+            <path
+              fill="#e0b15a"
+              d="M24 6c1.4 2.2 2.2 3.6 2.2 5.2 0 .8-.6 1.4-1.4 1.4h-1.6c-.8 0-1.4-.6-1.4-1.4C22 9.6 22.6 8.2 24 6z"
+            />
+            <path
+              fill="#f0d7a2"
+              d="M18.2 14.5h11.6c.8 0 1.3.8 1 1.5l-1.2 3.2c-2.2 1-4.6 1.5-6.6 1.5s-4.4-.5-6.6-1.5l-1.2-3.2c-.3-.7.2-1.5 1-1.5z"
+            />
+            <path
+              fill="#e0b15a"
+              d="M15.2 20.2c1.6 1.2 4.8 2.4 8.8 2.4s7.2-1.2 8.8-2.4c.7 2.6 1.1 6.4.4 10.2-.8 4.2-3.6 8.2-9.2 9.4-5.6-1.2-8.4-5.2-9.2-9.4-.7-3.8-.3-7.6.4-10.2z"
+            />
+            <circle cx="24" cy="36.5" r="2.1" fill="#8a6420" />
+          </svg>
+          <div class="brand-text">
+            <strong>Church Handbells</strong>
+            <em>Bell choir practice</em>
+          </div>
+        </div>
+        <button id="song-btn" class="song-btn" type="button">
+          <span id="song-title">Joy to the World</span>
+          <span id="song-tune">ANTIOCH</span>
+        </button>
+        <span id="offline" class="offline" hidden>Offline · ready</span>
+      </header>
+
+      <div class="toolbar" data-scroll>
+        <button id="play" class="play" type="button" aria-label="Play">
+          <svg id="icon-play" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          <svg id="icon-pause" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 5h4v14H6zM14 5h4v14h-4z" />
+          </svg>
+        </button>
+        <button id="restart" class="tool" type="button" aria-label="Start over">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 5V2L7 6l5 4V7a5 5 0 1 1-4.3 2.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+        <label class="tempo">
+          <span>Speed <strong id="tempo-read">96</strong> bpm</span>
+          <input id="tempo" type="range" min="40" max="120" step="5" value="100" aria-label="Tempo" />
+        </label>
+        <div class="modes" role="group" aria-label="How to practice">
+          <button type="button" data-mode="listen" class="on" aria-pressed="true">Listen</button>
+          <button type="button" data-mode="mine" aria-pressed="false">My bells</button>
+          <button type="button" data-mode="all" aria-pressed="false">Ring all</button>
+        </div>
+        <button id="practice-btn" class="tool text" type="button">Practice</button>
+        <button id="damp" class="tool text" type="button">Damp</button>
+      </div>
+
+      <div id="sheet-scroll" class="sheet" data-scroll></div>
+      <p id="hint" class="hint"></p>
+
+      <div class="stage">
+        <canvas id="highway" aria-hidden="true"></canvas>
+        <div id="count" class="count" hidden>1</div>
+        <div id="judge" class="judge" aria-live="polite"></div>
+      </div>
+
+      <div id="bells" class="bells"></div>
+    </div>
+
+    <div id="song-modal" class="modal" hidden>
+      <button class="backdrop" type="button" data-close="song-modal" aria-label="Close songs"></button>
+      <div class="panel" role="dialog" aria-labelledby="song-heading" data-scroll>
+        <h2 id="song-heading">Choose a song</h2>
+        <div id="song-list" class="song-list"></div>
+        <p id="song-credit" class="credit"></p>
+      </div>
+    </div>
+
+    <div id="practice-modal" class="modal" hidden>
+      <button class="backdrop" type="button" data-close="practice-modal" aria-label="Close practice"></button>
+      <div class="panel" role="dialog" aria-labelledby="practice-heading" data-scroll>
+        <h2 id="practice-heading">Practice</h2>
+
+        <label class="switch">
+          <input id="count-in" type="checkbox" checked />
+          <span>Count us in</span>
+        </label>
+
+        <label class="switch">
+          <input id="loop-on" type="checkbox" />
+          <span>Loop a section</span>
+        </label>
+        <div class="steppers">
+          <div class="stepper">
+            <span>From</span>
+            <button type="button" data-step="start:-1" aria-label="Earlier start measure">−</button>
+            <strong id="loop-from">1</strong>
+            <button type="button" data-step="start:1" aria-label="Later start measure">+</button>
+          </div>
+          <div class="stepper">
+            <span>To</span>
+            <button type="button" data-step="end:-1" aria-label="Earlier end measure">−</button>
+            <strong id="loop-to">4</strong>
+            <button type="button" data-step="end:1" aria-label="Later end measure">+</button>
+          </div>
+        </div>
+        <p class="help">Or tap a measure on the music, then tap the measure where the loop should end.</p>
+
+        <h3>My bells</h3>
+        <p class="help">Four ringers, two bells each. Pick your pair. Your lanes stay bright and the others play themselves.</p>
+        <div id="presets" class="presets"></div>
+        <p class="help">Or choose your own two.</p>
+        <div id="custom-bells" class="chips"></div>
+
+        <p class="help install">
+          At church, add this page to the Home Screen. It keeps working with no signal. On iPhone or iPad: Share, then Add to Home Screen.
+        </p>
+        <button class="done" type="button" data-close="practice-modal">Done</button>
+      </div>
+    </div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
